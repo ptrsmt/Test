@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rechentest</title>
+<meta name="claude:search" content="Ein kleiner Rechentrainer im Stil einer modernen Android-App (Material You). Man löst Plus-, Minus-, Mal- und Geteilt-Aufgaben mit Zahlen zwischen 9 und 99 über ein Ziffernfeld. Richtige Antworten lassen Herzen aufsteigen, falsche zeigen einen kleinen Teufel. Kopfrechnen, Mathe-Quiz, Rechenspiel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400;8..144,500;8..144,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f9ff,#0f1419);
+--surf:light-dark(#ffffff,#171d24);
+--cont:light-dark(#e3ebf7,#232b35);
+--cont2:light-dark(#d4e2f5,#2c3743);
+--ink:light-dark(#171c22,#dfe3ea);
+--sub:light-dark(#43484f,#b2bac5);
+--pri:light-dark(#0b61a4,#9ccaff);
+--onpri:light-dark(#ffffff,#00325a);
+--pricont:light-dark(#d1e4ff,#00497f);
+--onpricont:light-dark(#001d36,#d1e4ff);
+--ok:light-dark(#c2185b,#ff8fb4);
+--okcont:light-dark(#ffd9e2,#5c1130);
+--bad:light-dark(#b3261e,#ffb4ab);
+--badcont:light-dark(#ffdad6,#690005)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Roboto Flex",Roboto,system-ui,sans-serif;overflow-x:clip;min-height:100dvh;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+header{display:flex;align-items:center;gap:12px;padding:12px 16px;max-width:560px;width:100%;margin:0 auto}
+header h1{font-size:28px;font-weight:500;margin:0;flex:1;line-height:1.1}
+.badge{display:flex;align-items:center;gap:6px;background:var(--cont);border-radius:999px;padding:6px 14px;font-weight:500;font-variant-numeric:tabular-nums}
+.badge svg{width:20px;height:20px}
+main{flex:1;width:100%;max-width:560px;margin:0 auto;padding:0 16px 24px;display:flex;flex-direction:column;gap:16px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{height:40px;min-width:56px;padding:0 16px;border-radius:12px;border:1px solid var(--sub);background:transparent;font-size:20px;font-weight:500;display:flex;align-items:center;gap:6px;justify-content:center}
+.chip[aria-pressed=true]{background:var(--pricont);color:var(--onpricont);border-color:transparent}
+.chip[aria-pressed=true]::before{content:"";width:14px;height:8px;border:solid currentColor;border-width:0 0 2.5px 2.5px;transform:translateY(-3px) rotate(-45deg);margin-right:2px}
+.card{position:relative;background:var(--pricont);color:var(--onpricont);border-radius:28px;padding:28px 20px 24px;text-align:center;overflow:hidden;transition:background .3s}
+.card.ok{background:var(--okcont)}.card.bad{background:var(--badcont)}
+.label{font-size:14px;font-weight:500;opacity:.8;margin:0}
+.task{font-size:clamp(44px,13vw,64px);font-weight:700;line-height:1.1;margin:8px 0 16px;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.ans{display:inline-flex;align-items:center;justify-content:center;min-width:160px;height:72px;padding:0 24px;border-radius:20px;background:var(--surf);color:var(--ink);font-size:40px;font-weight:500;font-variant-numeric:tabular-nums;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.ans:empty::before{content:"?";opacity:.35}
+.ans.caret::after{content:"";width:2px;height:40px;background:var(--pri);margin-left:4px;animation:blink 1s steps(1) infinite}
+.msg{min-height:26px;margin:14px 0 0;font-weight:500;font-size:17px}
+.fx{position:absolute;inset:0;pointer-events:none}
+.heart{position:absolute;bottom:-40px;width:40px;height:40px;animation:rise 1.6s ease-out forwards}
+.devil{position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px 0 0 -75px;animation:pop 1.4s ease-out forwards}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.key{height:64px;border-radius:20px;background:var(--cont);font-size:26px;font-weight:500;transition:border-radius .15s,background .15s}
+.key:active{border-radius:12px;background:var(--cont2)}
+.key svg{width:26px;height:26px;vertical-align:middle}
+.go{background:var(--pri);color:var(--onpri)}
+.go:active{background:var(--pri);filter:brightness(1.1)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:var(--surf);border-radius:16px;padding:12px;text-align:center;border:1px solid var(--cont2)}
+.stat b{display:block;font-size:26px;font-variant-numeric:tabular-nums;line-height:1.2}
+.stat span{font-size:13px;color:var(--sub)}
+.reset{align-self:center;background:transparent;color:var(--pri);font-weight:500;height:44px;padding:0 20px;border-radius:999px}
+.reset:hover{background:var(--cont)}
+@keyframes rise{0%{transform:translateY(0) scale(.4);opacity:0}15%{opacity:1}100%{transform:translateY(-320px) scale(1.1) rotate(var(--r));opacity:0}}
+@keyframes pop{0%{transform:scale(.2) rotate(-20deg);opacity:0}20%{transform:scale(1.15) rotate(8deg);opacity:1}35%{transform:scale(1) rotate(-6deg)}50%{transform:rotate(6deg)}65%{transform:rotate(-3deg)}85%{opacity:1}100%{transform:scale(.9);opacity:0}}
+@keyframes blink{50%{opacity:0}}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.shake{animation:shake .4s}
+@media(prefers-reduced-motion:reduce){.heart,.devil,.shake,.ans.caret::after{animation-duration:0s!important}.heart{display:none}.devil{animation:none;opacity:1}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="h" viewBox="0 0 24 24"><path fill="#e91e63" d="M12 21.4 10.6 20C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.6 11.5z"/><path fill="#fff" opacity=".35" d="M6.5 6.2c-1.3.4-2 1.6-1.9 2.9.1.6.9.5.9-.1 0-.8.5-1.5 1.3-1.8.6-.2.4-1.2-.3-1z"/></symbol>
+  <symbol id="d" viewBox="0 0 120 120">
+    <path fill="#7f0000" d="M22 46 8 8l32 24zM98 46l14-38-32 24z"/>
+    <circle cx="60" cy="66" r="44" fill="#d32f2f"/>
+    <circle cx="60" cy="66" r="44" fill="url(#g)"/>
+    <radialGradient id="g" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff7961" stop-opacity=".7"/><stop offset="1" stop-color="#9a0007" stop-opacity="0"/></radialGradient>
+    <path fill="#3b0000" d="M30 50l24 10-2 4-24-9zM90 50 66 60l2 4 24-9z"/>
+    <ellipse cx="44" cy="68" rx="7" ry="8" fill="#fff"/><ellipse cx="76" cy="68" rx="7" ry="8" fill="#fff"/>
+    <circle cx="46" cy="70" r="4" fill="#1a0000"/><circle cx="74" cy="70" r="4" fill="#1a0000"/>
+    <path fill="#3b0000" d="M38 86q22 18 44 0q-22 8-44 0z"/>
+    <path fill="#fff" d="M46 89l3 6 3-5zM68 90l3 5 3-6z"/>
+  </symbol>
+</svg>
+
+<header>
+  <h1>Rechentest</h1>
+  <div class="badge" title="Richtige Antworten"><svg><use href="#h"/></svg><span id="hc">0</span></div>
+</header>
+
+<main>
+  <div class="chips" role="group" aria-label="Rechenarten">
+    <button class="chip" data-op="+" aria-pressed="true">+</button>
+    <button class="chip" data-op="-" aria-pressed="true">−</button>
+    <button class="chip" data-op="*" aria-pressed="true">×</button>
+    <button class="chip" data-op="/" aria-pressed="true">÷</button>
+  </div>
+
+  <section class="card" id="card" aria-live="polite">
+    <p class="label">Aufgabe <span id="nr">1</span></p>
+    <div class="task" id="task">–</div>
+    <div class="ans caret" id="ans"></div>
+    <p class="msg" id="msg">Tippe dein Ergebnis ein</p>
+    <div class="fx" id="fx"></div>
+  </section>
+
+  <div class="pad" id="pad">
+    <button class="key" data-k="7">7</button><button class="key" data-k="8">8</button><button class="key" data-k="9">9</button>
+    <button class="key" data-k="4">4</button><button class="key" data-k="5">5</button><button class="key" data-k="6">6</button>
+    <button class="key" data-k="1">1</button><button class="key" data-k="2">2</button><button class="key" data-k="3">3</button>
+    <button class="key" data-k="del" aria-label="Löschen"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M22 3H7c-.7 0-1.2.3-1.6.9L0 12l5.4 8.1c.4.5.9.9 1.6.9h15c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-3 12.6L17.6 17 14 13.4 10.4 17 9 15.6l3.6-3.6L9 8.4 10.4 7l3.6 3.6L17.6 7 19 8.4 15.4 12z"/></svg></button>
+    <button class="key" data-k="0">0</button>
+    <button class="key go" data-k="ok" aria-label="Prüfen"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg></button>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b id="sOk">0</b><span>richtig</span></div>
+    <div class="stat"><b id="sBad">0</b><span>falsch</span></div>
+    <div class="stat"><b id="sStreak">0</b><span>Serie</span></div>
+  </div>
+  <button class="reset" id="reset">Neu starten</button>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const SYM = {'+':'+','-':'−','*':'×','/':'÷'};
+let S = {ops:['+','-','*','/'], a:0, b:0, op:'+', input:'', ok:0, bad:0, streak:0, nr:1, locked:false};
+
+// Alle Zahlen der Aufgabe liegen zwischen 9 und 99
+function make(op) {
+  let a, b;
+  if (op === '+') { a = rnd(9, 90); b = rnd(9, 99 - a); }
+  else if (op === '-') { a = rnd(18, 99); b = rnd(9, a - 9); }
+  else if (op === '*') { a = rnd(9, 99); b = rnd(9, 12); if (Math.random() < .5) [a, b] = [b, a]; }
+  else { b = rnd(9, 33); a = b * rnd(1, Math.floor(99 / b)); }
+  return {a, b, op};
+}
+const result = () => ({'+':S.a+S.b,'-':S.a-S.b,'*':S.a*S.b,'/':S.a/S.b})[S.op];
+
+function next() {
+  const op = S.ops[rnd(0, S.ops.length - 1)];
+  Object.assign(S, make(op), {input:'', locked:false});
+  $('card').className = 'card';
+  $('msg').textContent = 'Tippe dein Ergebnis ein';
+  render();
+}
+
+function render() {
+  $('task').textContent = `${S.a} ${SYM[S.op]} ${S.b} =`;
+  $('ans').textContent = S.input;
+  $('ans').classList.toggle('caret', !S.locked);
+  $('nr').textContent = S.nr;
+  $('hc').textContent = S.ok;
+  $('sOk').textContent = S.ok;
+  $('sBad').textContent = S.bad;
+  $('sStreak').textContent = S.streak;
+  document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', S.ops.includes(c.dataset.op)));
+}
+
+function hearts() {
+  const fx = $('fx');
+  for (let i = 0; i < 12; i++) {
+    const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    s.setAttribute('class', 'heart');
+    s.innerHTML = '<use href="#h"/>';
+    const size = rnd(24, 52);
+    s.style.cssText = `left:${rnd(2, 90)}%;width:${size}px;height:${size}px;animation-delay:${i * 70}ms;--r:${rnd(-30, 30)}deg`;
+    fx.appendChild(s);
+    setTimeout(() => s.remove(), 2600);
+  }
+}
+
+function devil() {
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  s.setAttribute('class', 'devil');
+  s.innerHTML = '<use href="#d"/>';
+  $('fx').appendChild(s);
+  setTimeout(() => s.remove(), 1500);
+}
+
+function check() {
+  if (S.locked || S.input === '') return;
+  S.locked = true;
+  const r = result();
+  if (+S.input === r) {
+    S.ok++; S.streak++;
+    $('card').className = 'card ok';
+    $('msg').textContent = S.streak > 2 ? `Richtig! ${S.streak} in Folge` : 'Richtig!';
+    hearts();
+  } else {
+    S.bad++; S.streak = 0;
+    $('card').className = 'card bad shake';
+    $('msg').textContent = `Leider falsch – richtig ist ${r}`;
+    devil();
+  }
+  S.nr++;
+  render();
+  save();
+  setTimeout(next, +S.input === r ? 1500 : 2400);
+}
+
+function key(k) {
+  if (k === 'ok') return check();
+  if (S.locked) return;
+  if (k === 'del') S.input = S.input.slice(0, -1);
+  else if (S.input.length < 4) S.input = (S.input + k).replace(/^0+(?=\d)/, '');
+  render();
+}
+
+$('pad').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) key(b.dataset.k); });
+document.addEventListener('keydown', e => {
+  if (/^\d$/.test(e.key)) key(e.key);
+  else if (e.key === 'Backspace') key('del');
+  else if (e.key === 'Enter') { e.preventDefault(); key('ok'); }
+});
+document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => {
+  const op = c.dataset.op;
+  if (S.ops.includes(op)) { if (S.ops.length > 1) S.ops = S.ops.filter(o => o !== op); }
+  else S.ops.push(op);
+  if (!S.ops.includes(S.op)) next(); else render();
+  save();
+}));
+$('reset').addEventListener('click', () => { Object.assign(S, {ok:0, bad:0, streak:0, nr:1}); next(); save(); });
+
+function save() { try { localStorage.setItem('rechentest', JSON.stringify({ops:S.ops, ok:S.ok, bad:S.bad, streak:S.streak, nr:S.nr})); } catch (e) {} }
+function start(d) {
+  let saved = d && d.a ? d : null;
+  if (!saved) { try { saved = JSON.parse(localStorage.getItem('rechentest')); } catch (e) {} }
+  if (saved) Object.assign(S, saved);
+  if (!S.ops || !S.ops.length) S.ops = ['+','-','*','/'];
+  S.locked = false;
+  if (d && d.a) render(); else next();
+}
+window.claude?.hot?.snapshot(() => S);
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
