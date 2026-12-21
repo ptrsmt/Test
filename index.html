@@ -150,12 +150,13 @@ const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const SYM = {'+':'+','-':'−','*':'×','/':'÷'};
 let S = {ops:['+','-','*','/'], a:0, b:0, op:'+', input:'', ok:0, bad:0, streak:0, nr:1, locked:false};
 
-// Alle Zahlen der Aufgabe liegen zwischen 9 und 99
+// Plus/Minus/Geteilt: Zahlen zwischen 9 und 99; Minus-Ergebnis mindestens 0;
+// Mal: Faktoren zwischen 0 und 99, Ergebnis höchstens 99
 function make(op) {
   let a, b;
   if (op === '+') { a = rnd(9, 90); b = rnd(9, 99 - a); }
-  else if (op === '-') { a = rnd(18, 99); b = rnd(9, a - 9); }
-  else if (op === '*') { a = rnd(9, 99); b = rnd(9, 12); if (Math.random() < .5) [a, b] = [b, a]; }
+  else if (op === '-') { a = rnd(9, 99); b = rnd(9, a); }
+  else if (op === '*') { a = rnd(0, 99); b = rnd(0, a === 0 ? 99 : Math.floor(99 / a)); if (Math.random() < .5) [a, b] = [b, a]; }
   else { b = rnd(9, 33); a = b * rnd(1, Math.floor(99 / b)); }
   return {a, b, op};
 }

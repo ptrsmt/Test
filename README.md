@@ -23,13 +23,13 @@ Die Statistik, die gewählten Rechenarten und das Design bleiben im Browser gesp
 
 ## Zahlenbereich
 
-Alle Zahlen in den Aufgaben liegen zwischen 9 und 99.
+Die Zahlen in den Aufgaben liegen bei Plus, Minus und Geteilt zwischen 9 und 99, bei Mal zwischen 0 und 99.
 
 | Rechenart | Regel |
 |-----------|-------|
 | Plus | Auch die Summe ist höchstens 99. |
-| Minus | Das Ergebnis ist mindestens 9. |
-| Mal | Ein Faktor liegt zwischen 9 und 12, das Ergebnis darf größer als 99 sein. |
+| Minus | Das Ergebnis ist mindestens 0. |
+| Mal | Ein Faktor liegt zwischen 0 und 99, das Ergebnis darf nicht größer als 99 sein. |
 | Geteilt | Die Rechnung geht immer ohne Rest auf. |
 
 ## Technik
