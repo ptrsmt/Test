@@ -38,3 +38,7 @@ Alle Zahlen in den Aufgaben liegen zwischen 9 und 99.
 - Herzen und Teufel sind als SVG direkt in die Seite eingebaut.
 - Die Seite passt sich an Handy und Desktop an und hat einen hellen und einen dunklen Modus. Ohne Auswahl folgt sie der Systemeinstellung.
 - Wer in den Systemeinstellungen reduzierte Bewegung eingestellt hat, sieht keine Animationen.
+
+## Lizenz
+
+Veröffentlicht unter der [MIT-Lizenz](LICENSE).
