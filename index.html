@@ -33,6 +33,15 @@ header{display:flex;align-items:center;gap:12px;padding:12px 16px;max-width:560p
 header h1{font-size:28px;font-weight:500;margin:0;flex:1;line-height:1.1}
 .badge{display:flex;align-items:center;gap:6px;background:var(--cont);border-radius:999px;padding:6px 14px;font-weight:500;font-variant-numeric:tabular-nums}
 .badge svg{width:20px;height:20px}
+.theme{position:relative}
+.icon{width:44px;height:44px;border-radius:50%;background:transparent;display:grid;place-items:center}
+.icon:hover,.icon[aria-expanded=true]{background:var(--cont)}
+.icon svg,.menu svg{width:24px;height:24px}
+.menu{position:absolute;right:0;top:calc(100% + 6px);z-index:10;min-width:180px;padding:8px 0;border-radius:12px;background:var(--surf);box-shadow:0 4px 16px rgba(0,0,0,.25);display:flex;flex-direction:column}
+.menu[hidden]{display:none}
+.menu button{display:flex;align-items:center;gap:12px;height:48px;padding:0 16px;background:transparent;text-align:start;font-size:16px}
+.menu button:hover{background:var(--cont)}
+.menu button[aria-checked=true]{background:var(--pricont);color:var(--onpricont);font-weight:500}
 main{flex:1;width:100%;max-width:560px;margin:0 auto;padding:0 16px 24px;display:flex;flex-direction:column;gap:16px}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chip{height:40px;min-width:56px;padding:0 16px;border-radius:12px;border:1px solid var(--sub);background:transparent;font-size:20px;font-weight:500;display:flex;align-items:center;gap:6px;justify-content:center}
@@ -83,11 +92,22 @@ main{flex:1;width:100%;max-width:560px;margin:0 auto;padding:0 16px 24px;display
     <path fill="#3b0000" d="M38 86q22 18 44 0q-22 8-44 0z"/>
     <path fill="#fff" d="M46 89l3 6 3-5zM68 90l3 5 3-6z"/>
   </symbol>
+  <symbol id="i-light" viewBox="0 0 24 24"><path fill="currentColor" d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM11 1h2v3h-2zm0 19h2v3h-2zM1 11h3v2H1zm19 0h3v2h-3zM4.2 5.6l1.4-1.4 2.1 2.1-1.4 1.4zm12.1 12.1 1.4-1.4 2.1 2.1-1.4 1.4zM4.2 18.4l2.1-2.1 1.4 1.4-2.1 2.1zM16.3 6.3l2.1-2.1 1.4 1.4-2.1 2.1z"/></symbol>
+  <symbol id="i-dark" viewBox="0 0 24 24"><path fill="currentColor" d="M12.3 2a10 10 0 1 0 9.7 12.4A8 8 0 0 1 12.3 2z"/></symbol>
+  <symbol id="i-auto" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2v16a8 8 0 0 0 0-16z"/></symbol>
 </svg>
 
 <header>
   <h1>Rechentest</h1>
   <div class="badge" title="Richtige Antworten"><svg><use href="#h"/></svg><span id="hc">0</span></div>
+  <div class="theme">
+    <button class="icon" id="themeBtn" aria-label="Design wählen" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24"><use id="themeIco" href="#i-auto"/></svg></button>
+    <div class="menu" id="themeMenu" role="menu" hidden>
+      <button role="menuitemradio" data-t="auto"><svg viewBox="0 0 24 24"><use href="#i-auto"/></svg>System</button>
+      <button role="menuitemradio" data-t="light"><svg viewBox="0 0 24 24"><use href="#i-light"/></svg>Hell</button>
+      <button role="menuitemradio" data-t="dark"><svg viewBox="0 0 24 24"><use href="#i-dark"/></svg>Dunkel</button>
+    </div>
+  </div>
 </header>
 
 <main>
@@ -213,6 +233,7 @@ function key(k) {
 
 $('pad').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) key(b.dataset.k); });
 document.addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('.theme')) return;
   if (/^\d$/.test(e.key)) key(e.key);
   else if (e.key === 'Backspace') key('del');
   else if (e.key === 'Enter') { e.preventDefault(); key('ok'); }
@@ -225,6 +246,35 @@ document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () =
   save();
 }));
 $('reset').addEventListener('click', () => { Object.assign(S, {ok:0, bad:0, streak:0, nr:1}); next(); save(); });
+
+// Design-Auswahl: System, Hell oder Dunkel
+const menu = $('themeMenu'), tbtn = $('themeBtn');
+function setTheme(t) {
+  if (t === 'auto') document.documentElement.removeAttribute('data-theme');
+  else document.documentElement.dataset.theme = t;
+  $('themeIco').setAttribute('href', '#i-' + t);
+  menu.querySelectorAll('[data-t]').forEach(b => b.setAttribute('aria-checked', b.dataset.t === t));
+  try { localStorage.setItem('rechentest-theme', t); } catch (e) {}
+}
+function toggleMenu(open) {
+  menu.hidden = !open;
+  tbtn.setAttribute('aria-expanded', open);
+  if (open) (menu.querySelector('[aria-checked=true]') || menu.querySelector('button')).focus();
+}
+tbtn.addEventListener('click', e => { e.stopPropagation(); toggleMenu(menu.hidden); });
+menu.addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) { setTheme(b.dataset.t); toggleMenu(false); tbtn.focus(); } });
+document.addEventListener('click', e => { if (!menu.hidden && !menu.contains(e.target)) toggleMenu(false); });
+menu.addEventListener('keydown', e => {
+  const items = [...menu.querySelectorAll('button')], i = items.indexOf(document.activeElement);
+  if (e.key === 'ArrowDown') items[(i + 1) % items.length].focus();
+  else if (e.key === 'ArrowUp') items[(i + items.length - 1) % items.length].focus();
+  else if (e.key === 'Escape') { toggleMenu(false); tbtn.focus(); }
+  else return;
+  e.preventDefault();
+});
+let savedTheme = 'auto';
+try { savedTheme = localStorage.getItem('rechentest-theme') || 'auto'; } catch (e) {}
+setTheme(savedTheme);
 
 function save() { try { localStorage.setItem('rechentest', JSON.stringify({ops:S.ops, ok:S.ok, bad:S.bad, streak:S.streak, nr:S.nr})); } catch (e) {} }
 function start(d) {

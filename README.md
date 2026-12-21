@@ -16,9 +16,10 @@ Die Schrift *Roboto Flex* wird von Google Fonts geladen. Ohne Internetverbindung
 - **Rechenarten wählen:** Die Chips `+ − × ÷` oben schalten die Rechenarten ein oder aus. Mindestens eine Rechenart bleibt immer aktiv.
 - **Ergebnis eingeben:** Tippe auf das Ziffernfeld oder benutze die Tastatur. Mit den Ziffern gibst du die Zahl ein, mit der Rücktaste löschst du, und mit Enter prüfst du.
 - **Nächste Aufgabe:** Sie erscheint nach der Antwort automatisch.
+- **Design wählen:** Über den Button ganz rechts oben wählst du „System“, „Hell“ oder „Dunkel“. „System“ folgt der Einstellung deines Geräts.
 - **Statistik:** Unten siehst du, wie viele Antworten richtig und falsch waren und wie lang deine aktuelle Serie ist. Mit „Neu starten“ setzt du alles auf null.
 
-Die Statistik und die gewählten Rechenarten bleiben im Browser gespeichert (`localStorage`). Sie gelten also nur für diesen Browser auf diesem Gerät.
+Die Statistik, die gewählten Rechenarten und das Design bleiben im Browser gespeichert (`localStorage`). Sie gelten also nur für diesen Browser auf diesem Gerät.
 
 ## Zahlenbereich
 
@@ -35,5 +36,5 @@ Alle Zahlen in den Aufgaben liegen zwischen 9 und 99.
 
 - Reines HTML, CSS und JavaScript, ohne Frameworks und ohne Build-Schritt.
 - Herzen und Teufel sind als SVG direkt in die Seite eingebaut.
-- Die Seite passt sich an Handy und Desktop an und unterstützt einen hellen und einen dunklen Modus, je nach Systemeinstellung.
+- Die Seite passt sich an Handy und Desktop an und hat einen hellen und einen dunklen Modus. Ohne Auswahl folgt sie der Systemeinstellung.
 - Wer in den Systemeinstellungen reduzierte Bewegung eingestellt hat, sieht keine Animationen.
